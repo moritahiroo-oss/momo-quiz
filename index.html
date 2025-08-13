@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ももさん彼氏認定クイズ｜10問4択</title>
+<style>
+  :root{
+    --bg:#0f172a;
+    --card:#111827;
+    --muted:#94a3b8;
+    --text:#e5e7eb;
+    --accent:#22d3ee;
+    --accent2:#a78bfa;
+    --right:#10b981;
+    --wrong:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    background: radial-gradient(1200px 600px at 20% -10%, #1f2937 0%, #0b1224 60%, #050816 100%);
+    color:var(--text); line-height:1.6;
+    min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .wrap{
+    width:100%; max-width:920px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+  header{
+    padding:20px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    background:linear-gradient(90deg, rgba(34,211,238,.08), rgba(167,139,250,.08));
+  }
+  header h1{ font-size:18px; margin:0; letter-spacing:.02em }
+  .badge{
+    padding:6px 10px; border-radius:999px;
+    background: rgba(34,211,238,.15);
+    color:#99f6e4; border:1px solid rgba(34,211,238,.35); font-size:12px;
+  }
+  .container{ padding:24px; display:grid; gap:16px }
+  .card{
+    background: rgba(0,0,0,0.25);
+    border:1px solid rgba(255,255,255,0.06);
+    border-radius:16px; padding:18px; display:grid; gap:12px;
+  }
+  .meta{ display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px }
+  .progress{
+    height:10px; width:100%; border-radius:999px; background:#0b1220; overflow:hidden;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .bar{ height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent2)); transition:width .3s ease }
+  .qtext{ font-size:18px; font-weight:700 }
+  .options{ display:grid; gap:10px }
+  .opt{
+    display:flex; gap:12px; align-items:flex-start;
+    padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.08);
+    background:#0b1220; cursor:pointer; transition:transform .05s ease, border-color .2s ease, background .2s ease;
+  }
+  .opt:hover{ transform: translateY(-1px); background:#0f1830 }
+  .opt input{ margin-top:3px }
+  .opt.correct{ border-color: rgba(16,185,129,.7); background: rgba(16,185,129,.08) }
+  .opt.wrong{ border-color: rgba(239,68,68,.7); background: rgba(239,68,68,.08) }
+  .explanation{ color:var(--muted); font-size:14px; }
+  .controls{ display:flex; gap:10px; justify-content:space-between; margin-top:4px; flex-wrap:wrap }
+  button{
+    appearance:none; border:none; cursor:pointer; padding:12px 16px; border-radius:12px;
+    color:var(--text); background:linear-gradient(90deg, rgba(34,211,238,.18), rgba(167,139,250,.18));
+    border:1px solid rgba(255,255,255,0.08); font-weight:700;
+  }
+  button.primary{ background: linear-gradient(90deg, var(--accent), var(--accent2)); color:#0b1220 }
+  button.ghost{ background: transparent }
+  button:disabled{ opacity:.5; cursor:not-allowed }
+  .result{
+    text-align:center; padding:24px 12px; display:grid; gap:12px
+  }
+  .score{
+    font-size:42px; font-weight:900; letter-spacing:.02em;
+    background: linear-gradient(180deg, #e6fbff, #c7d2fe);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .share{
+    display:flex; gap:8px; justify-content:center; flex-wrap:wrap
+  }
+  .footer{ text-align:center; color:var(--muted); font-size:12px; padding-bottom:8px }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ももさん彼氏認定クイズ（10問・4択）</h1>
+      <span class="badge">恋愛/会話/デート作法</span>
+    </header>
+
+    <div class="container">
+      <div class="meta">
+        <span id="counter">Q1 / 10</span>
+        <div class="progress" aria-label="進捗">
+          <div class="bar" id="bar"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="qtext" id="questionText">読み込み中...</div>
+        <div class="options" id="options"></div>
+        <div class="explanation" id="explain" style="display:none"></div>
+      </div>
+
+      <div class="controls">
+        <div style="display:flex; gap:8px">
+          <button class="ghost" id="btnPrev">◀ 前の問題</button>
+          <button class="ghost" id="btnClear">選択をクリア</button>
+        </div>
+        <div style="display:flex; gap:8px">
+          <button id="btnCheck">答え合わせ</button>
+          <button class="primary" id="btnNext">次へ ▶</button>
+        </div>
+      </div>
+
+      <div class="card result" id="result" style="display:none">
+        <div class="score" id="scoreText">0 / 10</div>
+        <div id="rank">評価: -</div>
+        <div class="share">
+          <button id="btnCopy">成績をコピー</button>
+          <button id="btnRetry">もう一度やる</button>
+        </div>
+      </div>
+
+      <div class="footer">※本クイズは、もも（@momo_date）の投稿/テーマから着想したファンメイドの学習コンテンツです。</div>
+    </div>
+  </div>
+
+<script>
+const QUIZ = [
+  {
+    q: "初対面のデートで盛り上がりやすい“無難な話題”として最もおすすめなのは？",
+    choices: ["ワクチン接種歴", "好きな食べ物（スイーツ/ごはん）", "重めの政治・社会問題", "占いを深堀り議論"],
+    answer: 1,
+    exp: "初対面は“共感の土台”づくりが大事。食べ物は誰でも話しやすく、次回デートの提案にもつなげやすい。"
+  },
+  {
+    q: "初対面で避けた方がよい話題はどれ？",
+    choices: ["軽い近況", "食の好き嫌い", "ワクチン接種回数やマスク運用などの詳細", "子どもの頃の思い出"],
+    answer: 2,
+    exp: "価値観が強く出る健康・衛生の詳細は、初回だと温度差が出やすい。距離感が縮まってからが無難。"
+  },
+  {
+    q: "デートで“女性に一番嫌われやすい”印象は？",
+    choices: ["少しの遅刻", "清潔感がない（口臭/服/髪など）", "映画の趣味が違う", "無口すぎる"],
+    answer: 1,
+    exp: "清潔感は恋愛の絶対条件。口臭/髪/服/靴/手元まで“においと見た目”を整えると好感度が跳ね上がる。"
+  },
+  {
+    q: "女性から“逃げられない”ために最優先で意識すべき姿勢は？",
+    choices: ["面白い話題を大量に用意", "相手の話をよく“聴く”姿勢", "趣味を合わせる努力", "髪型を奇抜にする"],
+    answer: 1,
+    exp: "会話はキャッチボール。質問→相づち→要約返しで“ちゃんと聴いてる”を伝えるのが最強。"
+  },
+  {
+    q: "「珍獣図鑑」系のエピソードで、特にNGとされた行為は？",
+    choices: ["写真を送らず会う", "無許可で体や足を触る", "食事中にスマホを見る", "奢らない"],
+    answer: 1,
+    exp: "同意なき接触は即アウト。境界線（ボーダリー）を尊重する姿勢は最低限のマナー。"
+  },
+  {
+    q: "ある“珍獣さん”の勘違いとしてユーモラスに指摘されたのは？",
+    choices: ["年齢をごまかす", "“自分は需要がある”と過信", "プロフィールを盛りすぎ", "趣味を偽る"],
+    answer: 1,
+    exp: "根拠のないモテ自信は言動に滲む。まずは清潔感と傾聴で“実需”を取りにいくのが近道。"
+  },
+  {
+    q: "“良いセックスのあと”にももさんが好きと語った行為は？",
+    choices: ["褒め合いトーク", "一緒に昼寝する", "甘いお菓子を食べる", "趣味の話をする"],
+    answer: 1,
+    exp: "余韻を共有するスキンシップやまったり時間は、心理的な安心感と親密さを深める。"
+  },
+  {
+    q: "マッチングアプリで“10連敗中”の男性にまず勧めたい改善ポイントは？",
+    choices: ["趣味を相手に合わせる", "清潔感を底上げする", "メッセージ回数を増やす", "ギャップを演出"],
+    answer: 1,
+    exp: "最初に効くのは外観の基礎対応（髪/眉/肌/口臭/服/靴）。面接と同じで入口の通過率が変わる。"
+  },
+  {
+    q: "初回デート会話の“無難な話題”7選の筆頭に置かれがちなものは？",
+    choices: ["子ども時代", "好きな映画/アニメ", "食べ物の話（スイーツ/ごはん）", "ペットの話"],
+    answer: 2,
+    exp: "食は共通分母。味覚の一致→店提案→次アポまで一直線の黄金ルート。"
+  },
+  {
+    q: "会話が苦手な男性への最重要アドバイスはどれ？",
+    choices: ["自分の話を中心にする", "うなずき・相づちで“聴く姿勢”を見せる", "無理に笑わせる", "すべてを深掘り尋問"],
+    answer: 1,
+    exp: "“うなずき→共感→軽い質問”の三点セットで会話は続く。相手の感情に寄り添うのが鍵。"
+  }
+];
+
+let idx = 0;
+let selected = Array(QUIZ.length).fill(null);
+let judged = Array(QUIZ.length).fill(false);
+
+const elQ = document.getElementById('questionText');
+const elOpts = document.getElementById('options');
+const elExplain = document.getElementById('explain');
+const elCounter = document.getElementById('counter');
+const elBar = document.getElementById('bar');
+const elResult = document.getElementById('result');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+const btnCheck = document.getElementById('btnCheck');
+const btnClear = document.getElementById('btnClear');
+const btnCopy = document.getElementById('btnCopy');
+const btnRetry = document.getElementById('btnRetry');
+const elScoreText = document.getElementById('scoreText');
+const elRank = document.getElementById('rank');
+
+function render(){
+  const q = QUIZ[idx];
+  elQ.textContent = q.q;
+  elCounter.textContent = `Q${idx+1} / ${QUIZ.length}`;
+  elBar.style.width = `${((idx)/QUIZ.length)*100}%`;
+
+  elOpts.innerHTML = '';
+  q.choices.forEach((choice, i) => {
+    const label = document.createElement('label');
+    label.className = 'opt';
+    if (judged[idx]){
+      if (i === q.answer) label.classList.add('correct');
+      if (selected[idx] === i && i !== q.answer) label.classList.add('wrong');
+    }
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'opt'; input.value = i;
+    input.checked = selected[idx] === i;
+    input.addEventListener('change', ()=> { selected[idx] = i; updateButtons(); });
+    const text = document.createElement('div');
+    text.innerHTML = `<strong>${String.fromCharCode(65+i)}.</strong> ${choice}`;
+    label.appendChild(input); label.appendChild(text);
+    elOpts.appendChild(label);
+  });
+
+  if (judged[idx]){
+    elExplain.style.display = 'block';
+    const correct = q.choices[q.answer];
+    elExplain.innerHTML = `正解：<b>${String.fromCharCode(65+q.answer)}. ${correct}</b><br>${q.exp}`;
+  }else{
+    elExplain.style.display = 'none';
+  }
+
+  elResult.style.display = 'none';
+  updateButtons();
+}
+
+function updateButtons(){
+  btnPrev.disabled = idx===0;
+  btnNext.textContent = (idx === QUIZ.length-1) ? '結果を見る ▶' : '次へ ▶';
+  btnCheck.disabled = (selected[idx]===null || judged[idx]);
+  btnClear.disabled = (selected[idx]===null);
+}
+
+function checkAnswer(){
+  if (selected[idx]===null) return;
+  judged[idx] = true;
+  render();
+  setTimeout(()=> window.scrollTo({ top: document.body.scrollHeight, behavior:'smooth' }), 120);
+}
+
+function showResult(){
+  const correct = QUIZ.reduce((acc, q, i) => acc + ((selected[i]===q.answer)?1:0), 0);
+  elScoreText.textContent = `${correct} / ${QUIZ.length}`;
+  const rate = correct/QUIZ.length;
+  let rank = '';
+  if (rate === 1) rank = "彼氏認定：S（完全攻略）";
+  else if (rate >= 0.8) rank = "A（かなり分かってる）";
+  else if (rate >= 0.6) rank = "B（あと少し！）";
+  else rank = "C（基礎から伸ばそう）";
+  elRank.textContent = `評価: ${rank}`;
+
+  elResult.style.display = 'grid';
+  elBar.style.width = `100%`;
+  judged = judged.map((j, i) => j || selected[i]!==null);
+}
+
+btnPrev.addEventListener('click', ()=>{ idx=Math.max(0, idx-1); render(); });
+btnNext.addEventListener('click', ()=>{
+  if (idx === QUIZ.length-1){
+    showResult();
+  }else{
+    idx++; render();
+  }
+});
+btnCheck.addEventListener('click', checkAnswer);
+btnClear.addEventListener('click', ()=>{ selected[idx]=null; judged[idx]=false; render(); });
+
+btnCopy.addEventListener('click', async ()=>{
+  const correct = QUIZ.reduce((acc, q, i) => acc + ((selected[i]===q.answer)?1:0), 0);
+  const msg = `ももさん彼氏認定クイズ：${correct}/${QUIZ.length}点を獲得！ #恋愛 #会話術`;
+  try{
+    await navigator.clipboard.writeText(msg);
+    btnCopy.textContent = "コピーしました！";
+    setTimeout(()=> btnCopy.textContent = "成績をコピー", 1800);
+  }catch(e){
+    alert("コピーに失敗しました： " + e);
+  }
+});
+btnRetry.addEventListener('click', ()=>{
+  idx = 0;
+  selected = Array(QUIZ.length).fill(null);
+  judged = Array(QUIZ.length).fill(false);
+  render();
+  window.scrollTo({ top: 0, behavior:'smooth' });
+});
+
+render();
+</script>
+</body>
+</html>
